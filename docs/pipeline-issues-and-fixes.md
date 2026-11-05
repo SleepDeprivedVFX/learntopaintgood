@@ -8,6 +8,47 @@ for [Vikki](../team/vikki.md).
 
 ---
 
+## 2026-11-05 — Episodic template: Illustrator framework patch, scripted refresh, update path
+
+**Requested by:** Adam (approved, via Vikki). Goal: a project made with
+Advanced Project Setup from `lpg-episodic-template` (branch `master`)
+behaves exactly like this one.
+
+- **LPG-specific value audit (config/):** clean. The only per-project values
+  are the identity files (`core/pipeline_configuration.yml`,
+  `install_location.yml`, `roots.yml`), which the wizard rewrites for every
+  new project (confirmed in tk-core `setup_project_core.py`). No hardcoded
+  project names/ids, no paths into `S:\Projects\learntopaintgood`, nothing
+  per-show baked into the schema. Site-level dependencies (same for every
+  show on this site): CustomEntity01/02/04/09, `HumanUser.sg_sg_os_logins`,
+  `shotgun.yml` host, Software entities (Nuke Indie args live there).
+- **Illustrator / tk-framework-adobe:** the 6375e10 patch lived in
+  `install/app_store/...`, which the template never carries. It's now a
+  local git repo, `S:\Pipeline\tk_TOOLS\tk_framework_adobe` (tags `v1.2.11`
+  stock, `v1.2.11-sb.1` patched). The patch now also carries the
+  `constants.js` `ILST` entry and `.debug` ports that the 2026-08-17 work
+  only ever applied to one machine's deployed CEP extension.
+  `frameworks.yml` uses a `path` descriptor to it (d7029c0). Photoshop,
+  After Effects and Illustrator resolve it in all envs (Toolkit load
+  check). **Caveat:** Adobe CEP deploys the signed `.zxp`, which is still
+  stock, so an Illustrator machine still needs the deployed extension
+  hand-patched once (+ `PlayerDebugMode`). The deployed copy on ZENBOX (this
+  machine) is not patched today. Photoshop/AE deployment is unchanged.
+- **`tools/refresh_template.ps1`:** replaces the README's manual recipe:
+  refuses on uncommitted `config/` changes, runs the subtree split, merges
+  into the template's `master`, checks the root layout, prints a summary.
+  It only pushes with `-Push`. The LPG remote needs
+  `--upload-pack="git -c safe.directory=* upload-pack"` because of the
+  share's ownership mismatch (built into the script).
+- **Template refreshed** to LPG d7029c0 (merge `cc02111`). Not pushed.
+- **How existing shows update** (open question from 2026-09-09, closed):
+  the wizard `git clone`s the template into `<show>\config` (detached HEAD,
+  `origin` = GitHub) and keeps no other link. Updating means running fetch +
+  merge in that folder while keeping the show's identity files. Recipe is in
+  the template README, and was dry-run on a copy of `shanghaid`.
+
+---
+
 ## 2026-11-05 — Nuke 17.1v3 upgrade, compatibility popup off, Mac storage root fix
 
 **Requested by:** Adam (approved batch, via Vikki). Changes are uncommitted
