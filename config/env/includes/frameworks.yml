@@ -15,11 +15,18 @@
 
 frameworks:
   # adobe - Common functionality for adobe products
+  # Studio build (2026-11-05): stock app_store v1.2.11 + Illustrator (ILST)
+  # patch, tag v1.2.11-sb.1 in S:\Pipeline\tk_TOOLS\tk_framework_adobe (see
+  # its README, incl. the per-machine CEP deploy caveat). Replaces the old
+  # hand edit inside install/app_store/tk-framework-adobe/v1.2.11, which the
+  # episodic template could never carry. `path` = read live from the share,
+  # no git/bundle-cache step; Windows-only until a Mac path is verified.
   tk-framework-adobe_v1.x.x:
     location:
-      version: v1.2.11
-      type: app_store
+      type: path
+      windows_path: 'S:\Pipeline\tk_TOOLS\tk_framework_adobe'
       name: tk-framework-adobe
+      version: v1.2.11-sb.1
   tk-framework-adminui_v0.x.x:
     location:
       version: v0.8.1
