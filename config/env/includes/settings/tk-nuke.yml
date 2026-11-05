@@ -77,6 +77,15 @@ includes:
 
 ################################################################################
 # Nuke
+#
+# compatibility_dialog_min_version: 18 (2026-11-05, Adam's call, risk
+# accepted) - set on EVERY active tk-nuke / tk-nukestudio instance in this
+# file. tk-nuke v0.16.0 only lists up to Nuke 16.0 as tested and pops a
+# "not yet been fully tested" dialog on launch for any newer major version
+# >= this setting (manifest default 16). The studio runs Nuke 17.1v3 (Indie),
+# so 18 silences it for all 17.x; the warning is still written to tk-nuke.log.
+# Nuke 18+ will prompt again, deliberately - revisit then (or when tk-nuke
+# is upgraded to a release that officially supports 17).
 
 # asset
 settings.tk-nuke.asset:
@@ -90,6 +99,7 @@ settings.tk-nuke.asset:
       location: "@apps.tk-nuke-quickreview.location"
   menu_favourites:
   - {app_instance: tk-multi-workfiles2, name: File Open...}
+  compatibility_dialog_min_version: 18
   location: "@engines.tk-nuke.location"
 
 # asset_step
@@ -117,6 +127,7 @@ settings.tk-nuke.asset_step:
   - {app_instance: tk-multi-workfiles2, name: File Save...}
   - {app_instance: tk-multi-publish2, name: Publish...}
   - {app_instance: tk-multi-breakdown2, name: Scene Breakdown...}
+  compatibility_dialog_min_version: 18
   location: "@engines.tk-nuke.location"
 
 # project
@@ -131,6 +142,7 @@ settings.tk-nuke.project:
       location: "@apps.tk-nuke-quickreview.location"
   menu_favourites:
   - {app_instance: tk-multi-workfiles2, name: File Open...}
+  compatibility_dialog_min_version: 18
   location: "@engines.tk-nuke.location"
 
 # sequence
@@ -145,6 +157,7 @@ settings.tk-nuke.sequence:
       location: "@apps.tk-nuke-quickreview.location"
   menu_favourites:
   - {app_instance: tk-multi-workfiles2, name: File Open...}
+  compatibility_dialog_min_version: 18
   location: "@engines.tk-nuke.location"
 
 # shot
@@ -159,6 +172,7 @@ settings.tk-nuke.shot:
       location: "@apps.tk-nuke-quickreview.location"
   menu_favourites:
   - {app_instance: tk-multi-workfiles2, name: File Open...}
+  compatibility_dialog_min_version: 18
   location: "@engines.tk-nuke.location"
 
 # shot_step
@@ -188,6 +202,7 @@ settings.tk-nuke.shot_step:
   - {app_instance: tk-multi-workfiles2, name: File Save...}
   - {app_instance: tk-multi-publish2, name: Publish...}
   - {app_instance: tk-multi-breakdown2, name: Scene Breakdown...}
+  compatibility_dialog_min_version: 18
   location: "@engines.tk-nuke.location"
 
 ################################################################################
@@ -240,6 +255,7 @@ settings.tk-nuke.nukestudio.asset_step:
   menu_favourites:
   - app_instance: tk-multi-workfiles2
     name: "File Open..."
+  compatibility_dialog_min_version: 18
   location: '@engines.tk-nuke.location'
 #
 ## project - DEFERRED (2026-09-06): full EDL-driven editorial via Nuke
@@ -332,4 +348,5 @@ settings.tk-nuke.nukestudio.shot_step:
   menu_favourites:
   - app_instance: tk-multi-workfiles2
     name: "File Open..."
+  compatibility_dialog_min_version: 18
   location: '@engines.tk-nuke.location'

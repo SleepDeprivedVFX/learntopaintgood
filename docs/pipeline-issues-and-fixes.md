@@ -8,6 +8,109 @@ for [Vikki](../team/vikki.md).
 
 ---
 
+## 2026-11-05 — Nuke 17.1v3 upgrade, compatibility popup off, Mac storage root fix
+
+**Requested by:** Adam (approved batch, via Vikki). Changes are uncommitted
+in the working tree for Adam's review.
+
+### Nuke 17.1v3
+
+- `config/env/includes/software_paths.yml` — `path.windows.nuke` →
+  `C:\Program Files\Nuke17.1v3\Nuke17.1.exe` (verified on disk; Nuke 16.0v8
+  is no longer installed on this machine). Mac/Linux Nuke paths left as-is
+  and commented as stale (unverified; Mac deferred).
+- **Where the Desktop icon really comes from:** `settings.tk-multi-launchapp.nuke`
+  (the block carrying `--indie`) is only wired into `tk-desktop2`. Desktop's
+  `tk-desktop.project` uses `use_software_entity: true`, and tk-nuke v0.16.0's
+  auto-discovery has no Indie product, so the Nuke (Indie) icon on Desktop
+  is driven by the **ShotGrid Software entity** — that record is the real
+  switch for 17.1v3 (Windows Path / Args `--indie`), and is a manual SG step.
+- No hook changes needed for 17: Nuke 17.1 ships Python 3.11 (same as 16);
+  `config/hooks/tk-nuke_actions.py` (copy of tk-multi-loader2 v1.25.3's hook +
+  `import_camera`) only uses Read/Camera2/nodePaste/hiero APIs that still
+  exist (`Camera2.dll` present in the 17.1v3 install); the comp-only
+  workfiles hook has no version-specific code. tk-multi-loader2 not upgraded.
+  `tk-nuke.log` already shows Nuke 17.0v4 running through tk-nuke v0.16.0
+  since 2026-10-03 — only the "not fully tested" warning, no errors.
+
+### "Not fully tested" popup disabled
+
+- `config/env/includes/settings/tk-nuke.yml` — `compatibility_dialog_min_version: 18`
+  on all 8 active tk-nuke instances (asset, asset_step, project, sequence,
+  shot, shot_step, nukestudio.asset_step, nukestudio.shot_step — i.e. the
+  Indie/comp setup included). Setting verified in tk-nuke v0.16.0's
+  `info.yml` (default 16; `VERSION_NEWEST_SUPPORTED = 16.0.99`). Popup only
+  shows when major version >= the setting, so 17.x never prompts; the
+  warning still goes to `tk-nuke.log`. **Reason:** Adam accepts the risk of
+  running an officially-untested Nuke major; the popup on every launch was
+  noise for artists. Nuke 18 will prompt again, on purpose. All six
+  environments load through Toolkit core with the setting resolved.
+
+### Mac storage root
+
+- `config/core/roots.yml` — `mac_path: Volumes/SameBrain` (no leading `/`,
+  relative, so unusable; set in `de6ac3d`) → `/Volumes/SameBrain/Projects`.
+  **Assumption:** `S:` is `\\Mastadon\SameBrain` and Windows is
+  `S:\Projects`, so the share mounted at macOS's default `/Volumes/SameBrain`
+  mirrors it with `/Projects`. Not verified on a Mac. Note the file header
+  says it's auto-generated — the matching **ShotGrid LocalStorage record
+  (id 4, "primary") Mac Path** must be set to the same value or a future
+  core regen will overwrite this. `lpg_merchandizing` has the same bad
+  value — not touched (out of scope).
+
+### Mac — DEFERRED (no Mac available to test)
+
+1. Storage root above + SG LocalStorage id 4 Mac Path = `/Volumes/SameBrain/Projects`.
+2. `config/core/install_location.yml` has `Darwin: ''`, and Desktop's
+   PipelineConfiguration descriptor is a Windows `dev?path=S:\...` — a Mac
+   can't load this config at all until the PipelineConfiguration entity
+   gets a Mac path/descriptor. Not set; unverifiable without a Mac.
+3. Harmony Mac launcher (tk-harmony `6dfa91b` darwin templates): confirm on
+   the Mac the `.app` bundle name and whether the **double space** in
+   `Harmony  25.2 Premium.app` is real, plus the real `Contents/MacOS/`
+   executable name; adjust `startup.py`, re-pin, then live-retest Desktop.
+4. **Software entity rule:** any Mac Path on a Software entity (Harmony,
+   Nuke, anything) must have the Windows Path set alongside it, or the
+   app vanishes from Windows Desktop (2026-10-19 outage).
+5. `config/core/interpreter_Darwin.cfg` →
+   `/Applications/Shotgun.app/Contents/Resources/Python3/bin/python3`;
+   recorded as confirmed in `0d8373f`, but never exercised by a Mac
+   launch of this config.
+6. Mac Nuke path in `software_paths.yml` is stale (Nuke 16 / Hiero bundle).
+
+---
+
+## 2026-07-29 → 2026-10-19 — Harmony sessions affecting this config (backfill)
+
+Back-filled 2026-11-05 from `S:\Pipeline\tk_TOOLS\tk_Harmony\DEVELOPMENT_NOTES.txt`;
+only the LPG-config-relevant parts. Engine-side detail stays in that file.
+
+- **Session 10 (2026-07-29) — server move, `a524298`.** Pipeline moved to
+  the new server: `roots.yml` primary → `S:\Projects`, Dropbox root and
+  orphaned `schema/dropbox/` removed, `install_location.yml` →
+  `S:\Pipeline\learntopaintgood`. Desktop's PC descriptor fixed to point at
+  `...\learntopaintgood\config` (not the repo root). Same session: Harmony
+  snapshot settings added, `engines.tk-harmony.location` fixed
+  (`branch: master` + required SHA pin), Harmony work/publish templates
+  corrected to the real folder-per-scene layout
+  (`{Context}_{Step}_v{version}/...xstage`), Render publisher wired in, and
+  tk-harmony's `normpath()` stopped resolving `S:` to UNC.
+- **Session 19 (2026-09-06) — feature branch merged to main.**
+  `feature/publish-schema-restructure` fast-forwarded into `main` (16 ahead,
+  0 behind, no conflicts), pushed as `0983a3d..a382077`. The live checkout
+  has been on `main` since. Also: tk-harmony pin → `ada0714` (Render Nodes
+  Color + Alpha PNG).
+- **Session 20 (2026-09-15) — Harmony camera data publish + Nuke loader.**
+  Camera export reworked around Harmony's real `scene.getCameraMatrix()`
+  API (default scene camera only). Config side: `harmony_{asset,shot}_camera_data_{json,chan}`
+  templates, "Harmony Camera Data" publish plugin (asset_step/shot_step),
+  loader2 Nuke `import_camera` action via `config/hooks/tk-nuke_actions.py`.
+  Ran on a temporary `dev` descriptor until committed in **`0d8373f`**
+  (2026-10-19, pin `6dfa91b`). Known gap: the JSON's extra camera data
+  isn't fully consumed by the Nuke import yet.
+
+---
+
 ## 2026-10-19 — Harmony disappeared from Windows Desktop
 
 **Reported by:** Adam — Harmony suddenly missing from Flow Production
@@ -36,9 +139,14 @@ Premium\win64\bin`) still matches the `win32` template; and nothing in
   platform. Park notes in `DEVELOPMENT_NOTES.txt` instead. This also ties into
   Session 21's next step #3: if a Mac Path is ever set on that entity, a
   Windows Path must be set alongside it, or Windows will lose Harmony again.
-- **Open (Tom):** tk-harmony is still on the Session 20 temporary `dev`
+- ~~**Open (Tom):** tk-harmony is still on the Session 20 temporary `dev`
   descriptor with uncommitted changes in both repos. Commit/push and
-  switch back to a pinned `git_branch` SHA once the Mac work is validated.
+  switch back to a pinned `git_branch` SHA once the Mac work is validated.~~
+  **Closed (2026-11-05):** resolved the same day by `0d8373f` - tk-harmony
+  was committed/pushed as `6dfa91b` and `engines.tk-harmony.location` went
+  back to a pinned `git_branch` descriptor (Adam called Windows stable, so
+  the pin did not wait for Mac validation). Mac work is tracked separately
+  as deferred - see the 2026-11-05 entry above.
 
 ---
 

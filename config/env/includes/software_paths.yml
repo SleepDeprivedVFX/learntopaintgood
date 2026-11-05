@@ -33,6 +33,14 @@ path.mac.rv: "/Applications/RV.app"
 path.windows.rv: C:\Program Files\Autodesk\RV-2025.0.0\bin\rv.exe
 
 # Nuke
+# 2026-11-05: Windows bumped to Nuke 17.1v3 (install verified on disk).
+# These paths only feed settings.tk-multi-launchapp.nuke, which is wired
+# into tk-desktop2 only - Desktop's Nuke (Indie) icon comes from the
+# ShotGrid Software entity (use_software_entity: true), so that record must
+# be updated too. Mac/Linux paths below are STALE (Nuke 16, and the Mac one
+# points at the Hiero bundle) and deliberately NOT changed: no Mac/Linux
+# Nuke install has been verified. Mac work is deferred - see
+# DEVELOPMENT_NOTES.md 2026-11-05.
 path.linux.nuke: "/usr/local/Nuke16.0v1/Nuke16.0"
 path.mac.nuke: "/Applications/Nuke16.0v1/Hiero16.0v1.app"
-path.windows.nuke: C:\Program Files\Nuke16.0v8\Nuke16.0.exe
+path.windows.nuke: C:\Program Files\Nuke17.1v3\Nuke17.1.exe
