@@ -8,6 +8,57 @@ for [Vikki](../team/vikki.md).
 
 ---
 
+## 2026-12-08 — PitchDecks (CustomEntity11) integration + Desktop Publisher files Scripts/PitchDecks
+
+**Requested by:** Adam (via Vikki). New ShotGrid entity "PitchDeck"
+(CustomEntity11; Steps Outline, Treatment, ConceptArt, Deck) gets the same
+Desktop integration as Scripts: Create Folders, Publish, show in filesystem.
+**Confirmed working live by Adam, 2026-12-08.**
+
+**What was built:**
+- Schema `PreProduction/PitchDecks/{code}` (Adam), `templates.yml` keys
+  `PitchDeck`, `PitchDeckStep`, `pitchdeck_extension`, templates
+  `pitchdeck_entity_root`, `pitchdeck_publish`
+  (`{code}_{PitchDeck}_{PitchDeckStep}_v###.ext`, e.g.
+  `LPG_PitchDeck001_Treatment_v001.docx`) and `pitchdeck_conceptart_publish`
+  (adds a `{name}` tag, ConceptArt only, e.g.
+  `LPG_PitchDeck001_ConceptArt_dragonSketch_v001.jpg`).
+- `pick_environment.py` routes CustomEntity11 to new `pitchdeck` /
+  `pitchdeck_step` environments; `tk-shotgun.yml` menus.
+- Types: pdf, pptx, key, indd, docx, doc, rtf, txt, jpg, jpeg, png, all on
+  every Step.
+- New hook `config/hooks/tk-multi-publish2/publish_file_entity_templates.py`
+  plus an `Entity Publish Templates` setting (entity type -> extension ->
+  template, optional `by_step`) on `settings.tk-multi-publish2.standalone`
+  and the Script/PitchDeck web-menu blocks (shared YAML anchors).
+
+**Issues found and fixed along the way:**
+1. **The Desktop Publish button never used the Scripts settings.** It runs
+   `settings.tk-multi-publish2.standalone`; the per-entity block only applied
+   from the ShotGrid web right-click menu. All 36 Script publishes of
+   2026-09-14 were registered in place under their original names (types
+   "Fdx File"/"PDF"), and no Script folders were ever registered. The new
+   hook makes both routes file Scripts and PitchDecks into their templates.
+2. **`{Step}` can't resolve for Scripts/PitchDecks.** tk-core fills `{Step}`
+   only from a Step folder in the path cache, and these layouts have none.
+   Fixed with Step-entity keys (`ScriptStep`, `PitchDeckStep`, read from
+   `Step.code`); `script_publish` is now `{Script}_{ScriptStep}_v###.ext`.
+3. **Overwrite risk in the stock publisher.** It only versions up when name
+   AND path match, and the name comes from the source filename, so two
+   differently named files on one Task would both have landed on v001. The
+   hook uses a stable publish name per entity + Step (+ name tag) and also
+   versions up past files already on disk.
+4. **ConceptArt name tag** comes from the source filename (version token
+   stripped, letters/digits, camelCase). If nothing usable is left (e.g.
+   `___.png`), validation fails and asks for a rename (Adam's call: fail
+   rather than skip).
+
+**Note:** Scripts publishes from now on are copied and renamed into
+`PreProduction/Scripts/{Script}/`, not registered in place. The 36 earlier
+publishes were left as they are.
+
+---
+
 ## 2026-11-05 — Episodic template: Illustrator framework patch, scripted refresh, update path
 
 **Requested by:** Adam (approved, via Vikki). Goal: a project made with

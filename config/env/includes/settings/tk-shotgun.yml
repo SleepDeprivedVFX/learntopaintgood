@@ -188,6 +188,23 @@ settings.tk-shotgun.script_step:
     tk-shotgun-launchfolder: "@settings.tk-shotgun-launchfolder"
   location: "@engines.tk-shotgun.location"
 
+# pitchdeck (PreProduction/PitchDecks - pitch deck documents, CustomEntity11).
+# Same shape as script above: Publish, Create Folders, show in filesystem.
+# Added 2026-12-08 - see DEVELOPMENT_NOTES.md.
+settings.tk-shotgun.pitchdeck:
+  apps:
+    tk-multi-publish2: "@settings.tk-multi-publish2.pitchdeck"
+    tk-shotgun-folders: "@settings.tk-shotgun-folders"
+    tk-shotgun-launchfolder: "@settings.tk-shotgun-launchfolder"
+  location: "@engines.tk-shotgun.location"
+
+# pitchdeck_step
+settings.tk-shotgun.pitchdeck_step:
+  apps:
+    tk-multi-publish2: "@settings.tk-multi-publish2.pitchdeck"
+    tk-shotgun-launchfolder: "@settings.tk-shotgun-launchfolder"
+  location: "@engines.tk-shotgun.location"
+
 # version
 settings.tk-shotgun.version:
   apps:

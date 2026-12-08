@@ -59,6 +59,9 @@ class PickEnvironment(Hook):
             if context.entity["type"] == "CustomEntity09":
                 # Scripts
                 return "script"
+            if context.entity["type"] == "CustomEntity11":
+                # PitchDecks
+                return "pitchdeck"
 
         if context.entity and context.step:
             # We have a step and an entity.
@@ -81,5 +84,8 @@ class PickEnvironment(Hook):
             if context.entity["type"] == "CustomEntity09":
                 # Scripts
                 return "script_step"
+            if context.entity["type"] == "CustomEntity11":
+                # PitchDecks
+                return "pitchdeck_step"
 
         return None

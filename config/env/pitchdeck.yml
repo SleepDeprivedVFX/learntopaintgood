@@ -1,0 +1,22 @@
+description: Apps and engines loaded when a PitchDeck (CustomEntity11) is loaded.
+  Pitch deck documents (PDF, PowerPoint, Keynote, InDesign) are filed into
+  PreProduction/PitchDecks/{PitchDeck}/ by the Publisher. No DCC
+  integration - Publish, Create Folders and show-in-filesystem, same shape
+  as env/script.yml. See DEVELOPMENT_NOTES.md 2026-12-08.
+
+################################################################################
+
+includes:
+- ./includes/frameworks.yml
+- ./includes/settings/tk-shotgun.yml
+
+################################################################################
+# configuration for all engines to load in a pitchdeck context
+
+engines:
+  tk-shotgun: "@settings.tk-shotgun.pitchdeck"
+
+################################################################################
+# reference all of the common frameworks
+
+frameworks: "@frameworks"

@@ -21,12 +21,78 @@ publish_help_url: &help_url "https://help.autodesk.com/view/SGSUB/ENU/?guid=SG_S
 
 # ---- Stand alone publish
 
+# This is what the Desktop app's own Publish button runs, whatever the artist
+# links the file to. The publish_file hook is extended with
+# config/hooks/tk-multi-publish2/publish_file_entity_templates.py so that
+# Scripts (CustomEntity09) and PitchDecks (CustomEntity11) documents are
+# copied into their publish templates (by Link entity + extension) instead
+# of being registered in place; everything else behaves exactly as stock.
+# File Types = the stock v2.10.5 default list (it replaces the default, so
+# it must be complete) plus PowerPoint/Keynote/InDesign/Word labels. fdx,
+# rtf and txt keep the stock "<Ext> File" naming ("Txt File" already exists
+# in ShotGrid); jpg/jpeg/png are the stock "Image" type.
+# Changed 2026-12-08 (Adam/Vikki) - see DEVELOPMENT_NOTES.md.
 settings.tk-multi-publish2.standalone:
   collector: "{self}/collector.py"
   publish_plugins:
   - name: Publish to Flow Production Tracking
-    hook: "{self}/publish_file.py"
-    settings: {}
+    hook: "{self}/publish_file.py:{config}/tk-multi-publish2/publish_file_entity_templates.py"
+    settings:
+        File Types: &lpg_file_types
+        - [Alias File, wire]
+        - [Alembic Cache, abc]
+        - [3dsmax Scene, max]
+        - [NukeStudio Project, hrox]
+        - [Houdini Scene, hip, hipnc]
+        - [Maya Scene, ma, mb]
+        - [Motion Builder FBX, fbx]
+        - [Nuke Script, nk]
+        - [Photoshop Image, psd, psb]
+        - [VRED Scene, vpb, vpe, osb]
+        - [Rendered Image, dpx, exr]
+        - [Texture, tiff, tx, tga, dds]
+        - [Image, jpeg, jpg, png]
+        - [Movie, mov, mp4]
+        - [ICEM, edf]
+        - [PDF, pdf]
+        - [PowerPoint Presentation, pptx]
+        - [Keynote Presentation, key]
+        - [InDesign Document, indd]
+        - [Word Document, docx, doc]
+        Entity Publish Templates: &lpg_entity_publish_templates
+          # Scripts - Final Draft / PDF screenplay documents
+          CustomEntity09:
+            fdx: script_publish
+            pdf: script_publish
+          # PitchDecks
+          CustomEntity11:
+            pdf: pitchdeck_publish
+            pptx: pitchdeck_publish
+            key: pitchdeck_publish
+            indd: pitchdeck_publish
+            # treatments / outlines (any Step)
+            docx: pitchdeck_publish
+            doc: pitchdeck_publish
+            rtf: pitchdeck_publish
+            txt: pitchdeck_publish
+            # concept art (any Step)
+            jpg: pitchdeck_publish
+            jpeg: pitchdeck_publish
+            png: pitchdeck_publish
+            # ConceptArt Task: same types, plus a short name tag per file
+            by_step:
+              ConceptArt:
+                pdf: pitchdeck_conceptart_publish
+                pptx: pitchdeck_conceptart_publish
+                key: pitchdeck_conceptart_publish
+                indd: pitchdeck_conceptart_publish
+                docx: pitchdeck_conceptart_publish
+                doc: pitchdeck_conceptart_publish
+                rtf: pitchdeck_conceptart_publish
+                txt: pitchdeck_conceptart_publish
+                jpg: pitchdeck_conceptart_publish
+                jpeg: pitchdeck_conceptart_publish
+                png: pitchdeck_conceptart_publish
   - name: Upload for review
     hook: "{self}/upload_version.py"
     settings: {}
@@ -35,32 +101,31 @@ settings.tk-multi-publish2.standalone:
 
 ################################################################################
 
-# ---- Scripts (Final Draft / PDF screenplay documents, CustomEntity09)
+# ---- Scripts and PitchDecks from the ShotGrid web UI
 
-# No custom hooks - the stock collector's "Publish Templates" setting maps a
-# File Types label straight to a template name, and Context.as_template_fields
-# resolves {Script}/{Step} automatically (see the Script key in
-# templates.yml), so publish_file.py's own no-work-template code path handles
-# the rest (version bumping, extension) with no code of our own. Used by both
-# settings.tk-shotgun.script and settings.tk-shotgun.script_step - see
-# env/script.yml, env/script_step.yml. No "Upload for review" plugin -
-# screenplay documents don't need a review Version. Added 2026-09-13
-# (Adam/Vikki request) - see DEVELOPMENT_NOTES.md.
-settings.tk-multi-publish2.script:
+# Used when Publish is launched from a Script / PitchDeck (or one of their
+# Tasks) right-click menu in the ShotGrid web page (settings.tk-shotgun.script,
+# .script_step, .pitchdeck, .pitchdeck_step). Same hook and the same
+# File Types / Entity Publish Templates as standalone above, so both routes
+# file documents identically. No "Upload for review" - documents don't need
+# a review Version. Script added 2026-09-13, PitchDeck 2026-12-08; reworked
+# 2026-12-08 (the earlier collector "Publish Templates" approach only worked
+# on this route, and its {Step} key could not resolve) - see
+# DEVELOPMENT_NOTES.md.
+settings.tk-multi-publish2.document: &lpg_document_publish2
   collector: "{self}/collector.py"
-  collector_settings:
-      Publish Templates:
-          Final Draft Script: script_publish
-          PDF: script_publish
   publish_plugins:
   - name: Publish to Flow Production Tracking
-    hook: "{self}/publish_file.py"
+    hook: "{self}/publish_file.py:{config}/tk-multi-publish2/publish_file_entity_templates.py"
     settings:
-        File Types:
-        - [Final Draft Script, fdx]
-        - [PDF, pdf]
+        File Types: *lpg_file_types
+        Entity Publish Templates: *lpg_entity_publish_templates
   help_url: *help_url
   location: "@apps.tk-multi-publish2.location"
+
+settings.tk-multi-publish2.script: *lpg_document_publish2
+
+settings.tk-multi-publish2.pitchdeck: *lpg_document_publish2
 
 ################################################################################
 

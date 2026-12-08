@@ -113,6 +113,15 @@ keys:
         shotgun_entity_type: CustomEntity09
         shotgun_field_name: code
 
+    # Step name for Script filenames, read from the context's Step entity.
+    # Plain {Step} only resolves from a Step folder in the path cache and
+    # Scripts has none, so script_publish could never resolve with it (found
+    # 2026-12-08 - see the PitchDeckStep note below and DEVELOPMENT_NOTES.md).
+    ScriptStep:
+        type: str
+        shotgun_entity_type: Step
+        shotgun_field_name: code
+
     # Final Draft / PDF screenplay documents (see Script key above). docx/
     # gdoc deliberately deferred (confirmed with Adam 2026-09-13) - gdoc is
     # just a Google Drive shortcut stub, not real document content; docx can
@@ -123,6 +132,45 @@ keys:
         choices:
             fdx: Final Draft (.fdx)
             pdf: PDF (.pdf)
+
+    # PitchDecks entity folder-name token (PitchDeck = CustomEntity11).
+    # Same mechanism as Script above. Added 2026-12-08 - see
+    # DEVELOPMENT_NOTES.md.
+    PitchDeck:
+        type: str
+        shotgun_entity_type: CustomEntity11
+        shotgun_field_name: code
+
+    # Step name for PitchDeck filenames, read straight from the context's
+    # Step entity (Step.code: Outline, Treatment, ConceptArt, Deck). The
+    # plain {Step} key can only be filled from a Step *folder* in the path
+    # cache, and PitchDecks has no Step folders, so {Step} would never
+    # resolve here - this key avoids that.
+    PitchDeckStep:
+        type: str
+        shotgun_entity_type: Step
+        shotgun_field_name: code
+
+    # Pitch deck documents. indd = InDesign source (the usual way the PDF
+    # gets made). Google Slides deliberately left out: a .gslides on disk
+    # is only a Drive shortcut stub (Adam, 2026-12-08).
+    pitchdeck_extension:
+        alias: extension
+        type: str
+        choices:
+            pdf: PDF (.pdf)
+            pptx: PowerPoint (.pptx)
+            key: Keynote (.key)
+            indd: InDesign (.indd)
+            # Added 2026-12-08: written docs (treatments/outlines) and
+            # concept art images - allowed on all four PitchDeck Steps.
+            docx: Word (.docx)
+            doc: Word 97-2003 (.doc)
+            rtf: Rich Text (.rtf)
+            txt: Text (.txt)
+            jpg: JPEG (.jpg)
+            jpeg: JPEG (.jpeg)
+            png: PNG (.png)
 
     # Represents a frame sequence exported from Flame
     flame.frame:
@@ -274,6 +322,10 @@ paths:
     # separate work/publish split - there's no DCC session driving a work
     # area, the Desktop Publisher files finished documents straight in here.
     script_entity_root: PreProduction/Scripts/{Script}
+
+    # PitchDecks (PreProduction/PitchDecks, CustomEntity11) - same shape as
+    # Scripts above. Added 2026-12-08 - see DEVELOPMENT_NOTES.md.
+    pitchdeck_entity_root: PreProduction/PitchDecks/{PitchDeck}
 
     # Nuke Studio / Indie editorial. Project-wide, not per-Shot/Asset - this
     # is the Studio Timeline (.hrox) document itself, distinct from the
@@ -800,7 +852,22 @@ paths:
     #
 
     script_publish:
-        definition: '@script_entity_root/{Script}_{Step}_v{version}.{script_extension}'
+        definition: '@script_entity_root/{Script}_{ScriptStep}_v{version}.{script_extension}'
+
+    #
+    # PitchDecks pipeline (PDF / PowerPoint / Keynote / InDesign, CustomEntity11)
+    # Filename leads with the project code (Adam, 2026-12-08), e.g.
+    # LPG_PitchDeck001_ConceptArt_v001.pdf. See DEVELOPMENT_NOTES.md.
+    #
+    pitchdeck_publish:
+        definition: '@pitchdeck_entity_root/{code}_{PitchDeck}_{PitchDeckStep}_v{version}.{pitchdeck_extension}'
+    # ConceptArt Step only (Adam, 2026-12-08): many separate images per Task,
+    # so a short {name} tag from the source filename keeps them apart, e.g.
+    # LPG_PitchDeck001_ConceptArt_dragonSketch_v001.jpg. The tag is made by the
+    # publish hook (letters/digits, camelCase). Chosen via 'by_step' in
+    # Entity Publish Templates (tk-multi-publish2.yml).
+    pitchdeck_conceptart_publish:
+        definition: '@pitchdeck_entity_root/{code}_{PitchDeck}_{PitchDeckStep}_{name}_v{version}.{pitchdeck_extension}'
 
 
 #

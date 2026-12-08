@@ -1,0 +1,22 @@
+description: Apps and engines loaded when a PitchDeck (CustomEntity11) with a
+  task/step context is loaded (Outline, Treatment, ConceptArt, Deck). An
+  artist picks the Task, opens Publish and drops in the PDF/PPTX/KEY/INDD.
+  Create Folders for the {PitchDeck} folder itself is triggered from the
+  PitchDeck entity (env/pitchdeck.yml), same pattern as script_step.
+
+################################################################################
+
+includes:
+- ./includes/frameworks.yml
+- ./includes/settings/tk-shotgun.yml
+
+################################################################################
+# configuration for all engines to load in a pitchdeck_step context
+
+engines:
+  tk-shotgun: "@settings.tk-shotgun.pitchdeck_step"
+
+################################################################################
+# reference all of the common frameworks
+
+frameworks: "@frameworks"
