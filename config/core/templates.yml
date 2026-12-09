@@ -84,9 +84,12 @@ keys:
         type: str
 
     # Audio entity folder-name tokens (Song = CustomEntity04, SoundFX =
-    # CustomEntity02). Score has no key of its own - Audio/Score/{episode}
-    # is driven entirely by the episode key above, see the score/score_step
-    # comments in tk-shotgun.yml.
+    # CustomEntity02, Score = CustomEntity01). Score folders sit inside the
+    # Score's Episode folder: Audio/Score/{episode}/{Score} (2026-12-08).
+    Score:
+        type: str
+        shotgun_entity_type: CustomEntity01
+        shotgun_field_name: code
     Song:
         type: str
     SoundFX:
@@ -301,6 +304,9 @@ paths:
     asset_entity_root: Assets/{sg_asset_type}/{Asset}
     asset_step_root: '@asset_entity_root/tasks/{Step}'
     sequence_root: Ep/{episode}/{Sequence}
+    # Score recording projects: Audio/Score/<Episode>/<Score> (2026-12-08).
+    score_entity_root: Audio/Score/{episode}/{Score}
+    score_step_root: '@score_entity_root/{Step}'
 
     #
     # Audio entities. No DCC/publish2 integration (Pro Tools is a plain

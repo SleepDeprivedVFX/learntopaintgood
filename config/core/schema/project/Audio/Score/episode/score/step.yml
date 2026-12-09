@@ -1,0 +1,9 @@
+# One folder per Step that has a Task on this Score (MusicalSketch, Recording,
+# Mixing, Mastering), named by Step short name like every other Step folder in
+# this config (MSK, RCD, MIX, MST). Added 2026-12-08 (Adam/Vikki).
+
+# the type of dynamic content
+type: "shotgun_step"
+
+# the shotgun field to use for the folder name
+name: "short_name"

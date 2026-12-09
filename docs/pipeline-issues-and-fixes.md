@@ -8,6 +8,37 @@ for [Vikki](../team/vikki.md).
 
 ---
 
+## 2026-12-08 — Score folders per Score record (+ Step folders); empty schema folders tracked; film configs
+
+**Requested by:** Adam (via Vikki). **Confirmed working live by Adam, 2026-12-08.**
+
+- **Score (CustomEntity01), episodic layout:** `Audio/Score/<Episode>/<Score>/<Step>`.
+  New schema `Audio/Score/episode/score.yml` (filter: the Score's Episode
+  field `sg_episode` = the parent Episode) and `score/step.yml` (Step short
+  names: MSK, RCD, MIX, MST, only for Steps with Tasks on that Score);
+  templates `Score` key, `score_entity_root`, `score_step_root`; Create
+  Folders added to the Score menu. Running Create Folders on an Episode also
+  builds its Scores' folders. A Score with no Episode gets no folder, by
+  design. Existing Pro Tools sessions directly in `Audio/Score/<Episode>`
+  were left where they are.
+- **Empty schema folders were never in git** (git doesn't store empty
+  folders): 30 folders such as `publish/<software>/step`, `review/step`,
+  `Audio/Score/episode` and `SoundFX/Downloaded` existed only on LPG's disk,
+  so the template and every show built from it lacked them and Create
+  Folders never made them there. Fixed with `placeholder` files (Toolkit
+  ignores that name), commit 9ed388c, merged to all 9 episodic shows.
+- **Film/shorts configs:** marked (film master) and deadfamilybusiness were
+  rebuilt from the episodic template plus one film commit:
+  `Seq/<Seq>/<Shot>` (no Episode level) and `Audio/Score/<Score>/<Step>`.
+  Their config folders are local only (`show` branch); the old stock
+  configs are kept as `config.bak-stock-20261208`.
+- **Housekeeping:** stray copies of `episode.yml` (a schema file) were removed
+  from 8 projects' `S:\Projects\<show>\Audio\Score` folders. The GitHub
+  default branch for both repos is now `master` (learntopaintgood's `main`
+  was renamed to `master`).
+
+---
+
 ## 2026-12-08 — PitchDecks (CustomEntity11) integration + Desktop Publisher files Scripts/PitchDecks
 
 **Requested by:** Adam (via Vikki). New ShotGrid entity "PitchDeck"

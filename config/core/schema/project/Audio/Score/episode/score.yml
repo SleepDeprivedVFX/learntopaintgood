@@ -1,0 +1,19 @@
+# Score recording projects (CustomEntity01), one folder per Score record,
+# inside the Score record's Episode folder: Audio/Score/<Episode>/<Score>.
+# Each score is its own recording project; the link is the Score's
+# "Episode" field (sg_episode). Scores with no Episode set get no folder in
+# this episodic layout. Film/shorts configs use Audio/Score/<Score> instead.
+# Added 2026-12-08 (Adam/Vikki) - see DEVELOPMENT_NOTES.md.
+
+# the type of dynamic content
+type: "shotgun_entity"
+
+# the shotgun field to use for the folder name
+name: "code"
+
+# the shotgun entity type to connect to
+entity_type: "CustomEntity01"
+
+# shotgun filters to apply when getting the list of items
+# any values starting with $ are resolved into path objects
+filters: [ { "path": "sg_episode", "relation": "is", "values": [ "$episode" ] } ]
